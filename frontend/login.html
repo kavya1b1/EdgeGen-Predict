@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdgeGen Predict — Login</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="static/css/style.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #0a0e27 0%, #1a1f4e 50%, #0d6efd22 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .login-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 16px;
+      backdrop-filter: blur(20px);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+    }
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, #0d6efd, #6610f2);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 1rem;
+    }
+    .login-card label { color: #adb5bd; font-size: 0.875rem; }
+    .login-card .form-control {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: #fff;
+      border-radius: 10px;
+    }
+    .login-card .form-control:focus {
+      background: rgba(255,255,255,0.09);
+      border-color: #0d6efd;
+      color: #fff;
+      box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.25);
+    }
+    .login-card .form-control::placeholder { color: #6c757d; }
+    .btn-login {
+      background: linear-gradient(135deg, #0d6efd, #6610f2);
+      border: none;
+      border-radius: 10px;
+      padding: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s;
+    }
+    .btn-login:hover { opacity: 0.9; }
+    .demo-badge {
+      background: rgba(13,110,253,0.15);
+      border: 1px solid rgba(13,110,253,0.3);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.8rem;
+      color: #74b9ff;
+    }
+    .pulse-dot {
+      width: 8px; height: 8px;
+      background: #00d68f;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand-icon">⚡</div>
+    <h4 class="text-white text-center fw-bold mb-1">EdgeGen Predict</h4>
+    <p class="text-center mb-4" style="color:#6c757d; font-size:0.85rem;">Industrial AI Maintenance Copilot</p>
+
+    <div id="alert-box" class="alert alert-danger d-none py-2" role="alert"></div>
+
+    <div class="mb-3">
+      <label class="form-label mb-1">Username</label>
+      <input type="text" id="username" class="form-control" placeholder="Enter username" autocomplete="username">
+    </div>
+    <div class="mb-4">
+      <label class="form-label mb-1">Password</label>
+      <input type="password" id="password" class="form-control" placeholder="Enter password" autocomplete="current-password">
+    </div>
+    <button class="btn btn-login btn-primary w-100 text-white mb-3" onclick="login()">
+      <span id="btn-text">Sign In</span>
+      <span id="btn-spinner" class="spinner-border spinner-border-sm ms-2 d-none"></span>
+    </button>
+
+    <div class="demo-badge text-center">
+      <span class="pulse-dot me-2"></span>
+      Demo: <strong>admin</strong> / <strong>admin123</strong>
+    </div>
+  </div>
+
+  <script>
+    // Check if already logged in
+    if (localStorage.getItem('edgegen_token')) {
+      window.location.href = 'dashboard.html';
+    }
+
+    async function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const alertBox = document.getElementById('alert-box');
+      const btnText = document.getElementById('btn-text');
+      const spinner = document.getElementById('btn-spinner');
+
+      if (!username || !password) {
+        showAlert('Please enter username and password.');
+        return;
+      }
+
+      btnText.textContent = 'Signing in...';
+      spinner.classList.remove('d-none');
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          localStorage.setItem('edgegen_token', data.access_token);
+          localStorage.setItem('edgegen_user', JSON.stringify(data.user));
+          window.location.href = 'dashboard.html';
+        } else {
+          showAlert(data.detail || 'Invalid credentials.');
+        }
+      } catch (err) {
+        showAlert('Cannot connect to server. Make sure the backend is running.');
+      } finally {
+        btnText.textContent = 'Sign In';
+        spinner.classList.add('d-none');
+      }
+    }
+
+    function showAlert(msg) {
+      const el = document.getElementById('alert-box');
+      el.textContent = msg;
+      el.classList.remove('d-none');
+      setTimeout(() => el.classList.add('d-none'), 5000);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') login();
+    });
+  </script>
+</body>
+</html>

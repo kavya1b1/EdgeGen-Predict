@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdgeGen Predict — Alerts</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="static/css/style.css" rel="stylesheet">
+</head>
+<body class="dark-app">
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon-sm">⚡</span>
+      <span class="brand-text">EdgeGen</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="machines.html" class="nav-item"><i class="bi bi-cpu"></i> Machines</a>
+      <a href="analytics.html" class="nav-item"><i class="bi bi-graph-up"></i> Analytics</a>
+      <a href="alerts.html" class="nav-item active"><i class="bi bi-bell"></i> Alerts <span id="alert-badge" class="badge bg-danger ms-auto d-none">0</span></a>
+      <a href="reports.html" class="nav-item"><i class="bi bi-file-earmark-text"></i> Reports</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info" id="user-info"></div>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h5 class="topbar-title">Alerts</h5>
+      <div class="topbar-right">
+        <button class="btn btn-sm btn-outline-secondary me-2" onclick="acknowledgeAll()">
+          <i class="bi bi-check-all me-1"></i>Acknowledge All
+        </button>
+        <span class="live-indicator"><span class="pulse-dot"></span> Live</span>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- Summary cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-4">
+          <div class="stat-card">
+            <div class="stat-icon bg-danger-soft"><i class="bi bi-x-octagon text-danger"></i></div>
+            <div class="stat-body">
+              <div class="stat-value text-danger" id="count-critical">—</div>
+              <div class="stat-label">Critical Unacked</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="stat-card">
+            <div class="stat-icon bg-warning-soft"><i class="bi bi-exclamation-triangle text-warning"></i></div>
+            <div class="stat-body">
+              <div class="stat-value text-warning" id="count-warning">—</div>
+              <div class="stat-label">Warning Unacked</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="stat-card">
+            <div class="stat-icon bg-primary-soft"><i class="bi bi-bell text-primary"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="count-total">—</div>
+              <div class="stat-label">Total Alerts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="d-flex gap-2 mb-3">
+        <button class="btn btn-sm filter-btn active" onclick="loadAlerts('all', this)">All</button>
+        <button class="btn btn-sm filter-btn" onclick="loadAlerts('critical', this)">Critical</button>
+        <button class="btn btn-sm filter-btn" onclick="loadAlerts('warning', this)">Warning</button>
+        <button class="btn btn-sm filter-btn" onclick="loadAlerts('unacked', this)">Unacknowledged</button>
+      </div>
+
+      <!-- Alerts list -->
+      <div class="chart-card p-0">
+        <div id="alerts-container">
+          <div class="text-center py-4 text-muted">
+            <div class="spinner-border spinner-border-sm me-2"></div>Loading alerts...
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="static/js/common.js"></script>
+  <script src="static/js/alerts.js"></script>
+</body>
+</html>

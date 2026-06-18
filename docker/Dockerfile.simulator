@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN pip install --no-cache-dir requests
+
+COPY edge_simulator.py .
+
+ENV API_URL=http://backend:8000
+ENV INTERVAL=5
+ENV USERNAME=admin
+ENV PASSWORD=admin123
+
+CMD ["sh", "-c", "python edge_simulator.py --url $API_URL --interval $INTERVAL --username $USERNAME --password $PASSWORD"]

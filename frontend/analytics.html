@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdgeGen Predict — Analytics</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="static/css/style.css" rel="stylesheet">
+</head>
+<body class="dark-app">
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon-sm">⚡</span>
+      <span class="brand-text">EdgeGen</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="machines.html" class="nav-item"><i class="bi bi-cpu"></i> Machines</a>
+      <a href="analytics.html" class="nav-item active"><i class="bi bi-graph-up"></i> Analytics</a>
+      <a href="alerts.html" class="nav-item"><i class="bi bi-bell"></i> Alerts <span id="alert-badge" class="badge bg-danger ms-auto d-none">0</span></a>
+      <a href="reports.html" class="nav-item"><i class="bi bi-file-earmark-text"></i> Reports</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info" id="user-info"></div>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <h5 class="topbar-title">Analytics</h5>
+      <div class="topbar-right">
+        <select id="days-range" class="form-select form-select-sm w-auto me-2" onchange="loadAllCharts()">
+          <option value="1">Last 24h</option>
+          <option value="7" selected>Last 7 days</option>
+          <option value="30">Last 30 days</option>
+        </select>
+        <span class="live-indicator"><span class="pulse-dot"></span> Live</span>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- KPI Row -->
+      <div class="row g-3 mb-4" id="kpi-row">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon bg-primary-soft"><i class="bi bi-activity text-primary"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="kpi-avg-health">—</div>
+              <div class="stat-label">Avg Health Score</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon bg-danger-soft"><i class="bi bi-bell text-danger"></i></div>
+            <div class="stat-body">
+              <div class="stat-value text-danger" id="kpi-alerts">—</div>
+              <div class="stat-label">Active Alerts</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon bg-warning-soft"><i class="bi bi-lightning text-warning"></i></div>
+            <div class="stat-body">
+              <div class="stat-value text-warning" id="kpi-risk">—</div>
+              <div class="stat-label">Highest Risk %</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon bg-success-soft"><i class="bi bi-cpu text-success"></i></div>
+            <div class="stat-body">
+              <div class="stat-value text-success" id="kpi-machines">—</div>
+              <div class="stat-label">Total Machines</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Health + Failure trend -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-6">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span>Health Trends by Machine</span>
+              <select id="health-machine-select" class="form-select form-select-sm w-auto" onchange="renderHealthTrend()"></select>
+            </div>
+            <canvas id="healthTrendChart" height="140"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span>Failure Probability Trends</span>
+              <select id="failure-machine-select" class="form-select form-select-sm w-auto" onchange="renderFailureTrend()"></select>
+            </div>
+            <canvas id="failureTrendChart" height="140"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert trend + Status distribution -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+          <div class="chart-card">
+            <div class="chart-header"><span>Alert Trends (Warning vs Critical)</span></div>
+            <canvas id="alertTrendChart" height="120"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="chart-card">
+            <div class="chart-header"><span>Machine Status Distribution</span></div>
+            <canvas id="statusDistChart" height="160"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Per-sensor trend -->
+      <div class="row g-3">
+        <div class="col-12">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span>Sensor Deep Dive</span>
+              <div class="d-flex gap-2">
+                <select id="sensor-machine-select" class="form-select form-select-sm w-auto" onchange="renderSensorDive()"></select>
+                <select id="sensor-type-select" class="form-select form-select-sm w-auto" onchange="renderSensorDive()">
+                  <option value="temperature">Temperature</option>
+                  <option value="pressure">Pressure</option>
+                  <option value="vibration">Vibration</option>
+                </select>
+              </div>
+            </div>
+            <canvas id="sensorDiveChart" height="100"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="static/js/common.js"></script>
+  <script src="static/js/analytics.js"></script>
+</body>
+</html>

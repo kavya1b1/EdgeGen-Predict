@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdgeGen Predict — Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="static/css/style.css" rel="stylesheet">
+</head>
+<body class="dark-app">
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon-sm">⚡</span>
+      <span class="brand-text">EdgeGen</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item active"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="machines.html" class="nav-item"><i class="bi bi-cpu"></i> Machines</a>
+      <a href="analytics.html" class="nav-item"><i class="bi bi-graph-up"></i> Analytics</a>
+      <a href="alerts.html" class="nav-item"><i class="bi bi-bell"></i> Alerts <span id="alert-badge" class="badge bg-danger ms-auto d-none">0</span></a>
+      <a href="reports.html" class="nav-item"><i class="bi bi-file-earmark-text"></i> Reports</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info" id="user-info"></div>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <div class="topbar">
+      <h5 class="topbar-title">Dashboard</h5>
+      <div class="topbar-right">
+        <span class="live-indicator"><span class="pulse-dot"></span> Live</span>
+        <span id="last-updated" class="text-muted small ms-3"></span>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- Summary Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon bg-primary-soft"><i class="bi bi-cpu text-primary"></i></div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-total">—</div>
+              <div class="stat-label">Total Machines</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon bg-success-soft"><i class="bi bi-check-circle text-success"></i></div>
+            <div class="stat-body">
+              <div class="stat-value text-success" id="stat-healthy">—</div>
+              <div class="stat-label">Healthy</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon bg-warning-soft"><i class="bi bi-exclamation-triangle text-warning"></i></div>
+            <div class="stat-body">
+              <div class="stat-value text-warning" id="stat-warning">—</div>
+              <div class="stat-label">Warning</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-icon bg-danger-soft"><i class="bi bi-x-octagon text-danger"></i></div>
+            <div class="stat-body">
+              <div class="stat-value text-danger" id="stat-critical">—</div>
+              <div class="stat-label">Critical</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Machine Cards -->
+      <div class="section-header mb-3">
+        <h6 class="section-title">Machine Overview</h6>
+        <a href="machines.html" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="row g-3 mb-4" id="machine-cards">
+        <div class="col-12 text-center py-4 text-muted">
+          <div class="spinner-border spinner-border-sm me-2"></div> Loading machines...
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span>Health Score Trends</span>
+              <select id="health-chart-machine" class="form-select form-select-sm w-auto" onchange="updateHealthChart()"></select>
+            </div>
+            <canvas id="healthChart" height="120"></canvas>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="chart-card">
+            <div class="chart-header"><span>Machine Status</span></div>
+            <canvas id="statusChart" height="160"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts & Predictions -->
+      <div class="row g-3">
+        <div class="col-lg-6">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span>Recent Alerts</span>
+              <a href="alerts.html" class="btn btn-sm btn-link p-0">View All</a>
+            </div>
+            <div id="recent-alerts">
+              <div class="text-center py-3 text-muted small">Loading...</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span>Failure Risk Ranking</span>
+              <a href="machines.html" class="btn btn-sm btn-link p-0">Details</a>
+            </div>
+            <div id="risk-ranking">
+              <div class="text-center py-3 text-muted small">Loading...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="static/js/common.js"></script>
+  <script src="static/js/dashboard.js"></script>
+</body>
+</html>

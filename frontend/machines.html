@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EdgeGen Predict — Machines</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="static/css/style.css" rel="stylesheet">
+</head>
+<body class="dark-app">
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon-sm">⚡</span>
+      <span class="brand-text">EdgeGen</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a href="machines.html" class="nav-item active"><i class="bi bi-cpu"></i> Machines</a>
+      <a href="analytics.html" class="nav-item"><i class="bi bi-graph-up"></i> Analytics</a>
+      <a href="alerts.html" class="nav-item"><i class="bi bi-bell"></i> Alerts <span id="alert-badge" class="badge bg-danger ms-auto d-none">0</span></a>
+      <a href="reports.html" class="nav-item"><i class="bi bi-file-earmark-text"></i> Reports</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info" id="user-info"></div>
+      <button class="btn-logout" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <div class="topbar">
+      <h5 class="topbar-title">Machine Monitoring</h5>
+      <div class="topbar-right">
+        <button class="btn btn-sm btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#addMachineModal">
+          <i class="bi bi-plus-lg me-1"></i> Add Machine
+        </button>
+        <span class="live-indicator"><span class="pulse-dot"></span> Live</span>
+      </div>
+    </div>
+
+    <div class="content-area">
+      <!-- Filters -->
+      <div class="d-flex gap-2 mb-4 flex-wrap">
+        <button class="btn btn-sm filter-btn active" data-filter="all" onclick="filterMachines('all', this)">All</button>
+        <button class="btn btn-sm filter-btn" data-filter="healthy" onclick="filterMachines('healthy', this)">
+          <span class="badge bg-success me-1">●</span> Healthy
+        </button>
+        <button class="btn btn-sm filter-btn" data-filter="warning" onclick="filterMachines('warning', this)">
+          <span class="badge bg-warning me-1">●</span> Warning
+        </button>
+        <button class="btn btn-sm filter-btn" data-filter="critical" onclick="filterMachines('critical', this)">
+          <span class="badge bg-danger me-1">●</span> Critical
+        </button>
+      </div>
+
+      <!-- Machine Table -->
+      <div class="chart-card p-0">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover mb-0 align-middle" id="machines-table">
+            <thead>
+              <tr>
+                <th>Machine</th>
+                <th>Type</th>
+                <th>Location</th>
+                <th>Temp (°C)</th>
+                <th>Pressure (PSI)</th>
+                <th>RPM</th>
+                <th>Vibration</th>
+                <th>Health</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="machines-tbody">
+              <tr><td colspan="10" class="text-center py-4 text-muted">
+                <div class="spinner-border spinner-border-sm me-2"></div>Loading...
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Machine Detail Modal -->
+  <div class="modal fade" id="machineModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content bg-dark border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-white" id="modal-machine-name">Machine Detail</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-3">
+              <div class="mini-stat">
+                <div class="mini-stat-label">Temperature</div>
+                <div class="mini-stat-value text-warning" id="md-temp">—</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="mini-stat">
+                <div class="mini-stat-label">Pressure</div>
+                <div class="mini-stat-value text-info" id="md-pressure">—</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="mini-stat">
+                <div class="mini-stat-label">RPM</div>
+                <div class="mini-stat-value text-primary" id="md-rpm">—</div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="mini-stat">
+                <div class="mini-stat-label">Vibration</div>
+                <div class="mini-stat-value text-danger" id="md-vibration">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <div class="chart-card">
+                <div class="chart-header"><span>Sensor History</span></div>
+                <canvas id="modalSensorChart" height="130"></canvas>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="chart-card">
+                <div class="chart-header"><span>Failure Probability Trend</span></div>
+                <canvas id="modalPredChart" height="130"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="chart-card h-100">
+                <div class="chart-header"><span>Health Score</span></div>
+                <div class="d-flex align-items-center gap-3 p-2">
+                  <canvas id="modalGaugeChart" width="120" height="120"></canvas>
+                  <div>
+                    <div class="text-white fs-3 fw-bold" id="md-health">—</div>
+                    <div class="text-muted small">Health Score</div>
+                    <div class="mt-2" id="md-status-badge"></div>
+                    <div class="text-muted small mt-1" id="md-failure-prob"></div>
+                    <div class="text-muted small" id="md-failure-window"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="chart-card h-100">
+                <div class="chart-header"><span>Anomaly Detection</span></div>
+                <div id="md-anomalies" class="p-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+          <button class="btn btn-warning" id="md-maintenance-btn" onclick="markMaintenance()">
+            <i class="bi bi-wrench me-1"></i>Mark Maintained
+          </button>
+          <a class="btn btn-primary" id="md-report-link" href="reports.html">
+            <i class="bi bi-robot me-1"></i>AI Report
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Machine Modal -->
+  <div class="modal fade" id="addMachineModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-white">Add New Machine</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label text-muted small">Machine ID</label>
+            <input type="text" id="new-machine-id" class="form-control bg-dark text-white border-secondary" placeholder="e.g. MCH-007">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small">Name</label>
+            <input type="text" id="new-machine-name" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Pump Station Eta">
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small">Type</label>
+            <select id="new-machine-type" class="form-select bg-dark text-white border-secondary">
+              <option>Compressor</option><option>Pump</option><option>Turbine</option>
+              <option>Conveyor</option><option>Press</option><option>Cooling</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label text-muted small">Location</label>
+            <input type="text" id="new-machine-location" class="form-control bg-dark text-white border-secondary" placeholder="e.g. Plant A - Bay 3">
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" onclick="addMachine()">Add Machine</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <script src="static/js/common.js"></script>
+  <script src="static/js/machines.js"></script>
+</body>
+</html>
